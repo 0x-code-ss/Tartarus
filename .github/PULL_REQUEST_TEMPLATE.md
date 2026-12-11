@@ -12,10 +12,15 @@ Closes #<issue_number>
 2. What was the hardest part, and how did you solve it?
 3. Which file/function would you change first if this needs to be extended?
 
+## AI usage (be honest - using AI does not reduce your points, hiding it does)
+- [ ] No AI used
+- [ ] AI helped a little (explaining errors, small fixes)
+- [ ] AI wrote a large part of the code
+One line on how you used it:
+
 ## Checklist
-- [ ] I wrote this code myself and can explain every line of it
-- [ ] I did NOT use AI tools (ChatGPT, Claude, Gemini, Copilot, Cursor, Codeium,
-      or any AI agent) to write code, text, designs or this PR description
+- [ ] I understand every line of this code and can explain it to a mentor
+- [ ] I wrote the explain-back section above myself, in my own words
 - [ ] I changed only files related to this issue
 - [ ] My branch is up to date with main and has no merge conflicts
 - [ ] I am registered on events.geekhaven.in with this GitHub account

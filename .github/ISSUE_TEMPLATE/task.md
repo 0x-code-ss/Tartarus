@@ -20,4 +20,4 @@ First-come: comment `/claim <word>` - the word is posted ONLY in the
 #tartarus channel on the OpenCode Discord. Open-for-all and Competitive: no claim needed.
 ### PR rules
 First line of the PR description must be `Issue: #<this number>`.
-Read AI_POLICY.md - AI-generated work gets 0 points.
+Read AI_POLICY.md - AI tools are allowed, but you must understand and explain every line. Code you can't explain gets 0 points.

@@ -9,7 +9,7 @@ Please read this page fully before you claim an issue or open a pull request (PR
 
 - Register for OpenCode '26 on **events.geekhaven.in** using the same GitHub account you will contribute from.
 - Join the **#tartarus** channel on the OpenCode Discord. Claim words, announcements and help are posted there.
-- Read [AI_POLICY.md](AI_POLICY.md). AI-generated work gets **0 points**.
+- Read [AI_POLICY.md](AI_POLICY.md). You may use AI tools, but you **must understand and be able to explain** every line you submit. Code you can't explain gets **0 points**.
 - Read [SECURITY.md](SECURITY.md) for the safety rules of this project.
 
 ## 2. Issue types
@@ -48,7 +48,7 @@ git push origin <issue-number>-<short-name>
 
 1. **The first line of your PR description must be** `Issue: #<number>`. Without it the leaderboard bot will **not** count your points.
 2. The second line should be `Closes #<number>`.
-3. Fill in **every section** of the PR template, including the **explain-back** part in your own words.
+3. Fill in **every section** of the PR template, including the **AI usage** section (be honest) and the **explain-back** part in your own words.
 4. One issue = one PR. Change only the files related to your issue.
 5. If the mentor asks for changes, **update the same PR** (push to the same branch). Do not open a new PR.
 6. 30-point PRs: answer the mentor's follow-up question in a comment within 24 hours.
