@@ -1,12 +1,17 @@
-name: claim-bot
+name: claim-helper
+# Checks /claim comments on first-come issues and queues them for a mentor.
+# It NEVER assigns anyone: a mentor runs GeekBot's /info (OpenCode-wide limit check) and assigns by hand.
+# When a mentor assigns someone, the claim-pending label is removed automatically.
 on:
   issue_comment:
     types: [created]
+  issues:
+    types: [assigned]
 permissions:
   issues: write
 jobs:
   claim:
-    if: ${{ !github.event.issue.pull_request && startsWith(github.event.comment.body, '/') }}
+    if: ${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && startsWith(github.event.comment.body, '/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7
@@ -17,11 +22,12 @@ jobs:
             const issue = context.payload.issue;
             const user  = context.payload.comment.user.login;
             const [cmd, word] = context.payload.comment.body.trim().split(/\s+/);
-            const labels = issue.labels.map(l => l.name);
+            const labels = issue.labels.map(l => l.name.toLowerCase().trim());
             const repo = context.repo;
             const reply = (msg) => github.rest.issues.createComment(
               { ...repo, issue_number: issue.number, body: msg });
 
+            // /unclaim: the assigned user gives the issue back
             if (cmd === '/unclaim') {
               if (issue.assignees.some(a => a.login === user)) {
                 await github.rest.issues.removeAssignees(
@@ -30,22 +36,33 @@ jobs:
               }
               return;
             }
+            // anything else (/info for GeekBot, etc.) is ignored
             if (cmd !== '/claim') return;
+
+            // 1. only first-come issues need a claim
             if (!labels.includes('first-come'))
-              return reply(`@${user} this is not a first-come issue - no claim needed.`);
+              return reply(`@${user} this is not a first-come issue - no claim needed. ` +
+                           `Open-for-all and competitive issues: just open a PR.`);
+
+            // 2. claim word from Discord
             const want = (process.env.CLAIM_WORD || '').toLowerCase();
             if (!want || (word || '').toLowerCase() !== want)
               return reply(`@${user} claim not accepted. Use the current claim word ` +
                            `posted in the #tartarus Discord channel.`);
+
+            // 3. already assigned?
             if (issue.assignees.length > 0)
-              return reply(`@${user} already claimed by @${issue.assignees[0].login}.`);
+              return reply(`@${user} already assigned to @${issue.assignees[0].login}.`);
 
             const comments = await github.paginate(github.rest.issues.listComments,
               { ...repo, issue_number: issue.number });
+
+            // 4. their 48h window on this issue already expired?
             if (comments.some(c => (c.body || '').includes(`<!-- expired:${user} -->`)))
               return reply(`@${user} your 48h window on this issue already expired; ` +
                            `by the rulebook you cannot claim it again.`);
 
+            // 5. already holds a first-come issue in this repo?
             const held = (await github.paginate(github.rest.issues.listForRepo,
               { ...repo, state: 'open', assignee: user, labels: 'first-come' }))
               .filter(i => !i.pull_request);
@@ -53,9 +70,32 @@ jobs:
               return reply(`@${user} you already hold first-come issue #${held[0].number} ` +
                            `in this repo (max 1 at a time).`);
 
-            await github.rest.issues.addAssignees(
-              { ...repo, issue_number: issue.number, assignees: [user] });
-            const due = new Date(Date.now() + 48 * 3600 * 1000)
-              .toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-            await reply(`@${user} assigned. Deadline: **${due} IST** (48 hours). ` +
-                        `Open your PR before then, or the issue is released.`);
+            // 6. already in the queue?
+            const queued = comments
+              .filter(c => (c.body || '').includes('<!-- claim-request:'))
+              .map(c => c.body.match(/<!-- claim-request:([^ ]+) -->/)[1]);
+            if (queued.includes(user))
+              return reply(`@${user} your claim is already in the queue.`);
+
+            // valid claim -> queue it
+            const pos = queued.length + 1;
+            if (!labels.includes('claim-pending'))
+              await github.rest.issues.addLabels(
+                { ...repo, issue_number: issue.number, labels: ['claim-pending'] });
+            await reply(`<!-- claim-request:${user} -->\n` +
+              `@${user} valid claim received (position **${pos}** in the queue). ` +
+              `A mentor will check your OpenCode issue limit with GeekBot and assign you shortly. ` +
+              `Your 48 hours start when you are assigned.`);
+
+  clear-pending:
+    # a mentor assigned someone -> remove the claim-pending label
+    if: ${{ github.event_name == 'issues' && github.event.action == 'assigned' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            if (!issue.labels.some(l => l.name.toLowerCase().trim() === 'claim-pending')) return;
+            await github.rest.issues.removeLabel(
+              { ...context.repo, issue_number: issue.number, name: 'claim-pending' });

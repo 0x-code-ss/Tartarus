@@ -16,7 +16,7 @@ Please read this page fully before you claim an issue or open a pull request (PR
 
 | Type | How it works |
 |------|--------------|
-| **First-come** | Comment `/claim <word>` on the issue. The word is posted **only** on Discord. You get **48 hours** to open a PR. Max **1** first-come issue per person in this repo at a time. If time runs out, the issue is released and you cannot claim it again. Use `/unclaim` if you can't continue. |
+| **First-come** | Comment `/claim <word>` on the issue. The word is posted **only** on Discord. A mentor checks your OpenCode issue limit with GeekBot (`/info`) and assigns you. You get **48 hours** from assignment to open a PR. Max **1** first-come issue per person in this repo, and the OpenCode-wide limit applies. If time runs out, the issue is released and you cannot claim it again. Use `/unclaim` if you can't continue. |
 | **Open-for-all** | No claim needed. Anyone can open a PR. Every correct PR gets points. |
 | **Competitive** | No claim needed. Everyone can submit before the deadline in the issue title. Only the best PR gets the points. |
 
