@@ -1,6 +1,6 @@
 # Contributors
 
-Every contributor adds **one file** here, named after their GitHub username (Issue #0).
+Every contributor adds **one file** here, named after their GitHub username (Issue #3).
 
 **File name:** `contributors/<github_username>.md` (for example `contributors/abhishekbaryaiiita.md`)
 
